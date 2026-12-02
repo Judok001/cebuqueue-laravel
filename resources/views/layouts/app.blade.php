@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('components.theme-init')
     <title>CebuQueue</title>
     <style>
         * { box-sizing: border-box; }
@@ -29,6 +30,7 @@
         .actions a.alt { background: #fff; color: #0f5c4d; border: 1px solid #0f766e; }
         @media (max-width: 700px) { body { flex-direction: column; } .side { width: 100%; } }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/cebuqueue-ui.css') }}">
 </head>
 <body>
     <div class="side">
@@ -44,6 +46,7 @@
         @endif
         <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*') ? 'active' : '' }}">Profile</a>
         <p class="role-label">{{ auth()->user()->isAdmin() ? 'Health Center Admin' : 'Staff' }}</p>
+        <x-theme-toggle />
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit">Log out</button>

@@ -5,7 +5,7 @@
     <p class="intro">Log in to continue to your CebuQueue account.</p>
 
     @if (session('status'))
-        <p>{{ session('status') }}</p>
+        <p class="status-message">{{ session('status') }}</p>
     @endif
 
     <form method="POST" action="{{ route('login') }}">

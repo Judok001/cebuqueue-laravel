@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('components.theme-init')
     <title>@yield('title', 'CebuQueue')</title>
     @yield('head')
     <style>
@@ -22,7 +23,7 @@
         .top p { margin: 4px 0 24px; color: #6b7280; }
         .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
         .stat { background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-        .stat .num { font-size: 34px; font-weight: bold; color: #0f5c4d; }
+        .stat .num { font-size: 34px; font-weight: bold; color: var(--cq-number); }
         .stat .lbl { color: #6b7280; font-size: 14px; margin-top: 4px; }
         .form-card { max-width: 560px; margin-bottom: 24px; }
         .form-card form { display: grid; gap: 10px; }
@@ -106,6 +107,7 @@
                 <p class="role-label">{{ auth()->user()->isAdmin() ? 'Health Center Admin' : 'Clinic Staff' }}</p>
             </div>
         </div>
+        <x-theme-toggle />
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit">Log out</button>

@@ -5,19 +5,22 @@ namespace App\Actions;
 use App\Models\Patient;
 use App\Models\QueueTicket;
 use App\Models\Service;
+use App\Services\AlmostUpEmailService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class CreateQueueTicket
 {
+    public function __construct(private AlmostUpEmailService $almostUpEmailService) {}
+
     public function handle(
         Patient $patient,
         Service $service,
         string $source,
         string $priority = QueueTicket::PRIORITY_REGULAR,
     ): QueueTicket {
-        return DB::transaction(function () use ($patient, $service, $source, $priority): QueueTicket {
+        $queueEntry = DB::transaction(function () use ($patient, $service, $source, $priority): QueueTicket {
             $lockedService = Service::query()
                 ->whereKey($service->getKey())
                 ->lockForUpdate()
@@ -47,5 +50,9 @@ class CreateQueueTicket
                 'priority' => $priority,
             ]);
         });
+
+        $this->almostUpEmailService->queueRecalculation($queueEntry);
+
+        return $queueEntry;
     }
 }

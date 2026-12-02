@@ -26,6 +26,7 @@ class StoreQueueTicketRequest extends FormRequest
     {
         return [
             'patient_id' => ['required', 'integer', 'exists:patients,id'],
+            'email' => ['nullable', 'email', 'max:255'],
             'service_id' => ['required', 'integer', Rule::exists('services', 'id')->where('is_active', true)],
             'priority' => ['required', Rule::in(array_keys(QueueTicket::PRIORITIES))],
         ];

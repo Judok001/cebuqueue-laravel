@@ -30,6 +30,7 @@ class PublicQueueController extends Controller
                 'name' => $validated['patient_name'],
                 'address' => $validated['address'],
                 'phone' => $validated['phone'],
+                'email' => $validated['email'] ?? null,
                 'age' => $validated['age'],
             ]);
 

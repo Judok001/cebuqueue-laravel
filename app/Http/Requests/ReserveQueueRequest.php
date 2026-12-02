@@ -27,6 +27,7 @@ class ReserveQueueRequest extends FormRequest
             'patient_name' => ['required', 'string', 'max:255'],
             'address' => ['required', 'string', 'max:1000'],
             'phone' => ['required', 'string', 'max:30'],
+            'email' => ['nullable', 'email', 'max:255'],
             'age' => ['required', 'integer', 'between:0,120'],
             'service_id' => ['required', 'integer', Rule::exists('services', 'id')->where('is_active', true)],
         ];

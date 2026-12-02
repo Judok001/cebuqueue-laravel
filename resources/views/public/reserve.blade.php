@@ -30,6 +30,9 @@
                 <label for="phone">Phone number</label>
                 <input id="phone" name="phone" type="tel" value="{{ old('phone') }}" required maxlength="30" autocomplete="tel">
 
+                <label for="email">Email (optional)</label>
+                <input id="email" name="email" type="email" value="{{ old('email') }}" maxlength="255" autocomplete="email">
+
                 <label for="age">Age</label>
                 <input id="age" name="age" type="number" value="{{ old('age') }}" required min="0" max="120">
 

@@ -23,6 +23,7 @@ class QueueWorkflowTest extends TestCase
             'name' => 'Walk-in Patient',
             'address' => 'Cebu City',
             'phone' => '09170000000',
+            'email' => 'walkin@example.test',
             'age' => 68,
             'service_id' => $service->id,
             'priority' => QueueTicket::PRIORITY_SENIOR,
@@ -33,6 +34,7 @@ class QueueWorkflowTest extends TestCase
 
         $response->assertRedirect(route('ticket.show', $ticket->public_token));
         $this->assertSame('Cebu City', $patient->address);
+        $this->assertSame('walkin@example.test', $patient->email);
         $this->assertSame(68, $patient->age);
         $this->assertDatabaseHas('queue_tickets', [
             'patient_id' => $patient->id,
@@ -118,6 +120,48 @@ class QueueWorkflowTest extends TestCase
             ->assertSeeText('Now serving')
             ->assertSeeText($ticket->ticket_code)
             ->assertSeeText('Mark served');
+    }
+
+    public function test_staff_can_add_an_email_when_queuing_an_existing_patient(): void
+    {
+        $staff = User::factory()->create(['role' => User::ROLE_STAFF]);
+        $patient = Patient::factory()->create(['email' => null]);
+        $service = Service::factory()->create();
+
+        $this->actingAs($staff)
+            ->post(route('queue.store'), [
+                'patient_id' => $patient->id,
+                'email' => 'walkin@example.test',
+                'service_id' => $service->id,
+                'priority' => QueueTicket::PRIORITY_REGULAR,
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('patients', [
+            'id' => $patient->id,
+            'email' => 'walkin@example.test',
+        ]);
+    }
+
+    public function test_a_blank_walk_in_email_does_not_clear_a_patients_existing_email(): void
+    {
+        $staff = User::factory()->create(['role' => User::ROLE_STAFF]);
+        $patient = Patient::factory()->create(['email' => 'existing@example.test']);
+        $service = Service::factory()->create();
+
+        $this->actingAs($staff)
+            ->post(route('queue.store'), [
+                'patient_id' => $patient->id,
+                'email' => '',
+                'service_id' => $service->id,
+                'priority' => QueueTicket::PRIORITY_REGULAR,
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('patients', [
+            'id' => $patient->id,
+            'email' => 'existing@example.test',
+        ]);
     }
 
     public function test_patient_list_and_dashboard_explain_when_no_services_are_active(): void

@@ -92,6 +92,7 @@
             <a href="{{ route('queue') }}" class="{{ request()->routeIs('queue') ? 'active' : '' }}">Queue</a>
             <a href="{{ route('patients') }}" class="{{ request()->routeIs('patients') ? 'active' : '' }}">Patients</a>
             <a href="{{ route('now-serving') }}" class="{{ request()->routeIs('now-serving') ? 'active' : '' }}">Now serving board</a>
+            <a href="{{ route('email-logs.index') }}" class="{{ request()->routeIs('email-logs.*') ? 'active' : '' }}">Email logs</a>
             @if (auth()->user()->isAdmin())
                 <a href="{{ route('reports') }}" class="{{ request()->routeIs('reports') ? 'active' : '' }}">Reports</a>
                 <a href="{{ route('appointments') }}" class="{{ request()->routeIs('appointments') ? 'active' : '' }}">Appointments</a>

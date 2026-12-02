@@ -67,6 +67,7 @@ class PublicQueueTest extends TestCase
             'patient_name' => 'Maya Santos',
             'address' => 'Cebu City',
             'phone' => '09171234567',
+            'email' => 'maya@example.test',
             'age' => 32,
             'service_id' => $service->id,
             'priority' => QueueTicket::PRIORITY_EMERGENCY,
@@ -86,6 +87,7 @@ class PublicQueueTest extends TestCase
         ]);
         $this->assertSame('GEN-', substr($ticket->ticket_code, 0, 4));
         $this->assertSame('Cebu City', $patient->address);
+        $this->assertSame('maya@example.test', $patient->email);
         $this->assertSame(32, $patient->age);
         $this->assertSame(QueueTicket::PRIORITY_REGULAR, $ticket->priority);
     }

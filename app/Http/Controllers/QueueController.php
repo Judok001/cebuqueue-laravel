@@ -7,6 +7,7 @@ use App\Http\Requests\StoreQueueTicketRequest;
 use App\Models\Patient;
 use App\Models\QueueTicket;
 use App\Models\Service;
+use App\Services\AlmostUpEmailService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
@@ -15,6 +16,8 @@ use Illuminate\View\View;
 
 class QueueController extends Controller
 {
+    public function __construct(private AlmostUpEmailService $almostUpEmailService) {}
+
     public function index(): View
     {
         $today = now()->toDateString();
@@ -46,12 +49,20 @@ class QueueController extends Controller
     public function store(StoreQueueTicketRequest $request, CreateQueueTicket $createQueueTicket): RedirectResponse
     {
         $validated = $request->validated();
-        $ticket = $createQueueTicket->handle(
-            Patient::query()->findOrFail($validated['patient_id']),
-            Service::query()->findOrFail($validated['service_id']),
-            QueueTicket::SOURCE_WALK_IN,
-            $validated['priority'],
-        );
+        $ticket = DB::transaction(function () use ($validated, $createQueueTicket): QueueTicket {
+            $patient = Patient::query()->findOrFail($validated['patient_id']);
+
+            if (filled($validated['email'] ?? null)) {
+                $patient->update(['email' => $validated['email']]);
+            }
+
+            return $createQueueTicket->handle(
+                $patient,
+                Service::query()->findOrFail($validated['service_id']),
+                QueueTicket::SOURCE_WALK_IN,
+                $validated['priority'],
+            );
+        });
 
         return redirect()->route('ticket.show', $ticket->public_token);
     }
@@ -97,6 +108,8 @@ class QueueController extends Controller
             return back()->withErrors(['queue' => 'There is already a patient being served, or no patients are waiting.']);
         }
 
+        $this->almostUpEmailService->queueRecalculation($ticket);
+
         return back()->with('status', 'Now serving '.$ticket->ticket_code.'.');
     }
 
@@ -134,6 +147,8 @@ class QueueController extends Controller
         if (! $updated) {
             return back()->withErrors(['queue' => 'Only the currently serving patient can be marked served or absent.']);
         }
+
+        $this->almostUpEmailService->queueRecalculation($ticket);
 
         return back()->with('status', $status === QueueTicket::STATUS_SERVED
             ? 'Patient marked as served.'

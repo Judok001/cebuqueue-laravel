@@ -34,6 +34,10 @@
             <input id="phone" name="phone" type="tel" value="{{ old('phone') }}" required maxlength="30" autocomplete="tel">
             @error('phone') <div class="error">{{ $message }}</div> @enderror
 
+            <label for="email">Email (optional)</label>
+            <input id="email" name="email" type="email" value="{{ old('email') }}" maxlength="255" autocomplete="email">
+            @error('email') <div class="error">{{ $message }}</div> @enderror
+
             <label for="age">Age</label>
             <input id="age" name="age" type="number" value="{{ old('age') }}" required min="0" max="120">
             @error('age') <div class="error">{{ $message }}</div> @enderror
@@ -98,6 +102,8 @@
                                                 <option value="{{ $service->id }}">{{ $service->name }}</option>
                                             @endforeach
                                         </select>
+                                        <label class="sr-only" for="email-{{ $patient->id }}">Email for {{ $patient->name }} (optional)</label>
+                                        <input id="email-{{ $patient->id }}" name="email" type="email" value="{{ $patient->email }}" maxlength="255">
                                         <label class="sr-only" for="priority-{{ $patient->id }}">Priority for {{ $patient->name }}</label>
                                         <select id="priority-{{ $patient->id }}" name="priority" required>
                                             @foreach ($priorities as $value => $label)

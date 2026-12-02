@@ -15,6 +15,8 @@ return [
 
     'default' => env('QUEUE_CONNECTION', 'database'),
 
+    'almost_up_threshold' => (int) env('QUEUE_ALMOST_UP_THRESHOLD', 4),
+
     /*
     |--------------------------------------------------------------------------
     | Queue Connections

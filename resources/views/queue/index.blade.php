@@ -40,6 +40,9 @@
                     @endforeach
                 </select>
                 @error('patient_id') <div class="error">{{ $message }}</div> @enderror
+                <label for="email">Patient email (optional)</label>
+                <input id="email" name="email" type="email" value="{{ old('email') }}" maxlength="255">
+                @error('email') <div class="error">{{ $message }}</div> @enderror
 
                 <label for="service_id">Service</label>
                 <select id="service_id" name="service_id" required>

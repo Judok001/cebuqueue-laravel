@@ -56,6 +56,7 @@ class PatientController extends Controller
                 'name' => $validated['name'],
                 'address' => $validated['address'],
                 'phone' => $validated['phone'],
+                'email' => $validated['email'] ?? null,
                 'age' => $validated['age'],
                 'registered_by' => $request->user()->getKey(),
             ]);

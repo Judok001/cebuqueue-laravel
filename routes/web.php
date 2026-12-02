@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\EmailLogController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\StaffController;
@@ -63,6 +64,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/queue/services/{service}/next', [QueueController::class, 'callNext'])->name('queue.call-next');
     Route::post('/queue/tickets/{queueTicket}/served', [QueueController::class, 'markServed'])->name('queue.served');
     Route::post('/queue/tickets/{queueTicket}/absent', [QueueController::class, 'markAbsent'])->name('queue.absent');
+    Route::get('/email-logs', [EmailLogController::class, 'index'])->name('email-logs.index');
+    Route::post('/email-logs/{emailLog}/resend', [EmailLogController::class, 'resend'])->name('email-logs.resend');
 
     Route::get('/patients', [PatientController::class, 'index'])->name('patients');
     Route::post('/patients', [PatientController::class, 'store'])->name('patients.store');
